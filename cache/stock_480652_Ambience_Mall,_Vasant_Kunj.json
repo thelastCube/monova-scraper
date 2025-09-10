@@ -1,0 +1,22 @@
+[
+  {
+    "color": "DARK GRAY",
+    "size": "3XL",
+    "stockInfo": [
+      {
+        "storeName": "UNIQLO Ambience Mall, Vasant Kunj",
+        "status": "Not available"
+      }
+    ]
+  },
+  {
+    "color": "BLACK",
+    "size": "S",
+    "stockInfo": [
+      {
+        "storeName": "UNIQLO Ambience Mall, Vasant Kunj",
+        "status": "Low stock"
+      }
+    ]
+  }
+]

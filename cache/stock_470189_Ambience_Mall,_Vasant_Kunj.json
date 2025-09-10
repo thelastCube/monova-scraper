@@ -1,0 +1,42 @@
+[
+  {
+    "color": "NATURAL",
+    "size": "S",
+    "stockInfo": [
+      {
+        "storeName": "UNIQLO Ambience Mall, Vasant Kunj",
+        "status": "Available"
+      }
+    ]
+  },
+  {
+    "color": "NATURAL",
+    "size": "M",
+    "stockInfo": [
+      {
+        "storeName": "UNIQLO Ambience Mall, Vasant Kunj",
+        "status": "Available"
+      }
+    ]
+  },
+  {
+    "color": "NATURAL",
+    "size": "XL",
+    "stockInfo": [
+      {
+        "storeName": "UNIQLO Ambience Mall, Vasant Kunj",
+        "status": "Not available"
+      }
+    ]
+  },
+  {
+    "color": "NATURAL",
+    "size": "XXL",
+    "stockInfo": [
+      {
+        "storeName": "UNIQLO Ambience Mall, Vasant Kunj",
+        "status": "Available"
+      }
+    ]
+  }
+]

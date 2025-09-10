@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNIQLO Stock Checker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: #e60012;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #e60012;
+        }
+
+        .location-dropdown {
+            position: relative;
+        }
+
+        .location-selected {
+            display: none;
+            margin-top: 10px;
+        }
+
+        .location-pill {
+            display: inline-flex;
+            align-items: center;
+            background: #e60012;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            gap: 8px;
+        }
+
+        .location-pill .remove-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s;
+        }
+
+        .location-pill .remove-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn {
+            background: #e60012;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .btn:hover {
+            background: #cc0010;
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            font-size: 18px;
+            color: #e60012;
+        }
+
+        .loader::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #e60012;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .product-count {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .product-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .product-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        .product-item h3 {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .product-item .colors {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .product-item.active {
+            border: 2px solid #e60012;
+            box-shadow: 0 5px 20px rgba(230, 0, 18, 0.2);
+        }
+
+        .stock-inline {
+            grid-column: 1 / -1;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 10px 0;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #e60012;
+            position: relative;
+        }
+
+        .stock-inline::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 10px solid #e60012;
+        }
+
+        .stock-inline h3 {
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .toggle-btn {
+            padding: 8px 16px;
+            border: 2px solid #e60012;
+            background: white;
+            color: #e60012;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .toggle-btn.active {
+            background: #e60012;
+            color: white;
+        }
+
+        .close-stock {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #666;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-stock:hover {
+            background: #f0f0f0;
+        }
+
+        .stock-results {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .stock-results.fullscreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1000;
+            border-radius: 0;
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+
+        .fullscreen-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e60012;
+        }
+
+        .close-fullscreen {
+            background: #e60012;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .close-fullscreen:hover {
+            background: #cc0010;
+        }
+
+        .stock-results h2 {
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 2px solid #e60012;
+            padding-bottom: 10px;
+        }
+
+        .stock-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .stock-table th,
+        .stock-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+            vertical-align: middle;
+        }
+
+        .stock-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .stock-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .product-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .product-thumbnail {
+            width: 50px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            flex-shrink: 0;
+        }
+
+        .product-info {
+            flex: 1;
+        }
+
+        .product-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 2px;
+        }
+
+        .product-id {
+            font-size: 0.8em;
+            color: #666;
+        }
+
+        .color-cell {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-chip {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #ddd;
+            flex-shrink: 0;
+        }
+
+        .color-name {
+            font-weight: 500;
+        }
+
+        .size-cell {
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .fullscreen .stock-table th,
+        .fullscreen .stock-table td {
+            padding: 15px 12px;
+        }
+
+        .fullscreen .product-thumbnail {
+            width: 60px;
+            height: 72px;
+        }
+
+        .status-available {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .status-low {
+            color: #ffc107;
+            font-weight: 600;
+        }
+
+        .status-not-available {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+            border: 1px solid #c3e6cb;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .product-list {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 15px;
+            }
+
+            .stock-table {
+                font-size: 12px;
+            }
+
+            .stock-table th,
+            .stock-table td {
+                padding: 6px 4px;
+            }
+
+            .product-thumbnail {
+                width: 40px !important;
+                height: 48px !important;
+            }
+
+            .product-cell {
+                gap: 8px;
+            }
+
+            .product-name {
+                font-size: 0.9em;
+            }
+
+            .product-id {
+                font-size: 0.7em;
+            }
+
+            .color-chip {
+                width: 16px;
+                height: 16px;
+            }
+
+            .fullscreen-header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+
+            .fullscreen-header h2 {
+                font-size: 1.5em;
+                margin: 0;
+            }
+
+            .view-toggle {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .toggle-btn {
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>UNIQLO Stock Checker</h1>
+            <p>Check real-time product availability across stores</p>
+        </div>
+
+        <div class="controls">
+            <div class="form-group">
+                <label for="location-select">Location:</label>
+                <div class="location-dropdown">
+                    <select id="location-select">
+                        <option value="">Select a store location</option>
+                        <option value="Ambience Mall Gurgaon">Ambience Mall Gurgaon</option>
+                        <option value="Ambience Mall, Vasant Kunj">Ambience Mall, Vasant Kunj</option>
+                        <option value="Connaught Place, Delhi">Connaught Place, Delhi</option>
+                        <option value="DLF Avenue, Saket">DLF Avenue, Saket</option>
+                        <option value="DLF CyberHub">DLF CyberHub</option>
+                        <option value="DLF Mall of India, Noida">DLF Mall of India, Noida</option>
+                        <option value="Dhillon Plaza Zirakpur">Dhillon Plaza Zirakpur</option>
+                        <option value="Elante Mall Chandigarh">Elante Mall Chandigarh</option>
+                        <option value="Inorbit Mall Malad Mumbai">Inorbit Mall Malad Mumbai</option>
+                        <option value="Lulu Mall Lucknow">Lulu Mall Lucknow</option>
+                        <option value="Oberoi Mall Goregaon Mumbai">Oberoi Mall Goregaon Mumbai</option>
+                        <option value="Orion Mall, Brigade Gateway, Bengaluru">Orion Mall, Brigade Gateway, Bengaluru
+                        </option>
+                        <option value="Pacific Tagore Garden Delhi">Pacific Tagore Garden Delhi</option>
+                        <option value="Phoenix Marketcity Kurla Mumbai">Phoenix Marketcity Kurla Mumbai</option>
+                        <option value="Phoenix Palladium Mumbai">Phoenix Palladium Mumbai</option>
+                        <option value="Vegas Dwarka">Vegas Dwarka</option>
+                    </select>
+                    <div class="location-selected" id="location-selected">
+                        <div class="location-pill">
+                            <span id="selected-location-text"></span>
+                            <button class="remove-btn" id="remove-location" type="button">×</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="category-select">Category:</label>
+                <select id="category-select">
+                    <option value="">Select a category</option>
+                    <option value="men">Men</option>
+                    <option value="women">Women</option>
+                    <option value="kids">Kids</option>
+                    <option value="baby">Baby</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="clothing-type-select">Clothing Type (Optional):</label>
+                <select id="clothing-type-select">
+                    <option value="">All clothing types</option>
+                </select>
+            </div>
+
+            <button id="fetch-products-btn" class="btn">Fetch Products</button>
+        </div>
+
+        <div id="loader" class="loader">Loading products...</div>
+
+        <div id="product-count" class="product-count" style="display: none;"></div>
+        <div id="product-list" class="product-list"></div>
+    </div>
+
+    <script>
+        class UniqloStockChecker {
+            constructor() {
+                this.initializeElements();
+                this.attachEventListeners();
+                this.currentProducts = [];
+                this.stockCache = new Map(); // Cache for stock results
+                this.categoryCache = {}; // Cache for category products (background loading)
+                this.currentViewMode = 'available'; // 'available' or 'all'
+            }
+
+            initializeElements() {
+                this.categorySelect = document.getElementById('category-select');
+                this.clothingTypeSelect = document.getElementById('clothing-type-select');
+                this.locationSelect = document.getElementById('location-select');
+                this.locationSelected = document.getElementById('location-selected');
+                this.selectedLocationText = document.getElementById('selected-location-text');
+                this.removeLocationBtn = document.getElementById('remove-location');
+                this.fetchProductsBtn = document.getElementById('fetch-products-btn');
+                this.loader = document.getElementById('loader');
+                this.productCount = document.getElementById('product-count');
+                this.productList = document.getElementById('product-list');
+                this.selectedLocation = '';
+                this.clothingTypeMapping = this.initializeClothingTypeMapping();
+                this.currentBulkStockData = [];
+            }
+
+            attachEventListeners() {
+                this.fetchProductsBtn.addEventListener('click', () => this.fetchProducts());
+                this.productList.addEventListener('click', (e) => this.handleProductClick(e));
+                this.locationSelect.addEventListener('change', (e) => this.handleLocationSelect(e));
+                this.removeLocationBtn.addEventListener('click', () => this.removeLocationSelection());
+                this.categorySelect.addEventListener('change', (e) => this.handleCategoryChange(e));
+                this.clothingTypeSelect.addEventListener('change', (e) => this.handleClothingTypeChange(e));
+            }
+
+            showLoader(message = 'Loading...') {
+                this.loader.textContent = message;
+                this.loader.style.display = 'block';
+            }
+
+            hideLoader() {
+                this.loader.style.display = 'none';
+            }
+
+            showError(message) {
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'error';
+                errorDiv.textContent = message;
+
+                // Remove existing error messages
+                const existingErrors = document.querySelectorAll('.error');
+                existingErrors.forEach(error => error.remove());
+
+                this.productList.parentNode.insertBefore(errorDiv, this.productList);
+
+                // Auto-remove after 5 seconds
+                setTimeout(() => errorDiv.remove(), 5000);
+            }
+
+            showSuccess(message) {
+                const successDiv = document.createElement('div');
+                successDiv.className = 'success';
+                successDiv.textContent = message;
+
+                this.productList.parentNode.insertBefore(successDiv, this.productList);
+
+                // Auto-remove after 3 seconds
+                setTimeout(() => successDiv.remove(), 3000);
+            }
+
+            handleLocationSelect(event) {
+                const selectedValue = event.target.value;
+                if (selectedValue) {
+                    this.selectedLocation = selectedValue;
+                    this.selectedLocationText.textContent = selectedValue;
+                    this.locationSelected.style.display = 'block';
+                    this.locationSelect.style.display = 'none';
+                }
+            }
+
+            removeLocationSelection() {
+                this.selectedLocation = '';
+                this.locationSelected.style.display = 'none';
+                this.locationSelect.style.display = 'block';
+                this.locationSelect.value = '';
+            }
+
+            initializeClothingTypeMapping() {
+                return {
+                    'women': [
+                        { id: 11518, name: 'Outerwear', key: 'outerwear' },
+                        { id: 11519, name: 'T-Shirts, Sweat & Fleece', key: 'tops' },
+                        { id: 95866, name: 'Shirts and Blouses', key: 'shirts-and-blouses' },
+                        { id: 95865, name: 'Knitwear & Sweaters', key: 'sweaters' },
+                        { id: 11521, name: 'Bottoms', key: 'bottoms' },
+                        { id: 11520, name: 'Dresses & Skirts', key: 'dresses' },
+                        { id: 11523, name: 'Loungewear', key: 'loungewear' },
+                        { id: 11522, name: 'Innerwear', key: 'innerwear' },
+                        { id: 11525, name: 'Accessories', key: 'accessories' },
+                        { id: 11526, name: 'Sport Utility Wear', key: 'sport-utility-wear' },
+                        { id: 114868, name: 'Linen', key: 'linen' },
+                        { id: 114869, name: 'AIRism', key: 'airism' },
+                        { id: 108629, name: 'HEATTECH', key: 'heattech' },
+                        { id: 42316, name: 'Maternity Wear', key: 'maternity-wear' },
+                        { id: 106276, name: 'Special Collaborations', key: 'special-collaboration' }
+                    ],
+                    'men': [
+                        { id: 11676, name: 'Outerwear', key: 'outerwear' },
+                        { id: 11677, name: 'T-Shirts, Sweat & Fleece', key: 'tops' },
+                        { id: 95868, name: 'Shirts & Polo', key: 'shirts-and-polo-shirts' },
+                        { id: 95867, name: 'Knitwear & Sweaters', key: 'sweaters-and-knitwear' },
+                        { id: 11678, name: 'Bottoms', key: 'bottoms' },
+                        { id: 11680, name: 'Loungewear', key: 'loungewear' },
+                        { id: 11679, name: 'Innerwear', key: 'innerwear' },
+                        { id: 11681, name: 'Accessories', key: 'accessories' },
+                        { id: 11682, name: 'Sport Utility Wear', key: 'sport-utility-wear' },
+                        { id: 114887, name: 'Linen', key: 'linen' },
+                        { id: 114890, name: 'AIRism', key: 'airism' },
+                        { id: 105097, name: 'HEATTECH', key: 'heattech' },
+                        { id: 106277, name: 'Special Collaborations', key: 'special-collaboration' }
+                    ],
+                    'kids': [
+                        { id: 11785, name: 'Outerwear', key: 'outerwear' },
+                        { id: 11786, name: 'Tops, Sweat & Fleece', key: 'tops' },
+                        { id: 11788, name: 'Bottoms', key: 'bottoms' },
+                        { id: 11787, name: 'Dresses & Skirts', key: 'dresses-and-jumpsuits' },
+                        { id: 16002, name: 'Sport Utility Wear', key: 'sport-utility-wear' },
+                        { id: 11789, name: 'Innerwear', key: 'innerwear' },
+                        { id: 11790, name: 'Loungewear', key: 'loungewear' },
+                        { id: 11791, name: 'Accessories', key: 'accessories' },
+                        { id: 105106, name: 'HEATTECH', key: 'heattech' },
+                        { id: 121683, name: 'AIRism', key: 'airism' },
+                        { id: 106278, name: 'Special Collaborations', key: 'special-collaboration' }
+                    ],
+                    'baby': [
+                        { id: 41180, name: 'Newborn (0-1 Year)', key: 'newborn' },
+                        { id: 11855, name: 'Toddler (1 Year- 5 Years)', key: 'toddler' },
+                        { id: 90116, name: '2025 Spring/Summer', key: 'lifewear-collection' }
+                    ]
+                };
+            }
+
+            updateClothingTypeOptions(event) {
+                const selectedCategory = event.target.value;
+                const clothingTypeSelect = this.clothingTypeSelect;
+
+                // Clear existing options except the first one
+                clothingTypeSelect.innerHTML = '<option value="">All clothing types</option>';
+
+                if (selectedCategory && this.clothingTypeMapping[selectedCategory]) {
+                    this.clothingTypeMapping[selectedCategory].forEach(type => {
+                        const option = document.createElement('option');
+                        option.value = type.key;
+                        option.textContent = type.name;
+                        clothingTypeSelect.appendChild(option);
+                    });
+                }
+            }
+
+            async handleCategoryChange(event) {
+                this.updateClothingTypeOptions(event);
+
+                // Background loading: automatically fetch catalog when category is selected
+                const category = event.target.value;
+                if (category) {
+                    this.showLoader('Loading category products in background...');
+                    try {
+                        const response = await fetch(`/catalog/${category}`);
+                        if (response.ok) {
+                            const products = await response.json();
+                            // Cache the products but don't display them yet
+                            this.categoryCache = this.categoryCache || {};
+                            this.categoryCache[category] = products;
+                            this.hideLoader();
+                            this.showSuccess(`${products.length} products loaded for ${category} category`);
+                        }
+                    } catch (error) {
+                        console.error('Background loading error:', error);
+                        this.hideLoader();
+                    }
+                }
+            }
+
+            handleClothingTypeChange(event) {
+                // Handle clothing type change if needed
+            }
+
+            async fetchProducts() {
+                const category = this.categorySelect.value;
+                const clothingType = this.clothingTypeSelect.value;
+
+                if (!category) {
+                    this.showError('Please select a category');
+                    return;
+                }
+
+                this.productList.innerHTML = '';
+                this.productCount.style.display = 'none';
+                this.stockCache.clear(); // Clear stock cache when fetching new products
+                this.fetchProductsBtn.disabled = true;
+
+                try {
+                    let products;
+
+                    // Check if we have cached data for this category (from background loading)
+                    if (!clothingType && this.categoryCache && this.categoryCache[category]) {
+                        products = this.categoryCache[category];
+                        this.showSuccess(`Using cached data for ${category} category`);
+                    } else {
+                        // Fetch fresh data
+                        this.showLoader('Fetching products...');
+                        let url = `/catalog/${category}`;
+                        if (clothingType) {
+                            url += `?clothingType=${clothingType}`;
+                        }
+
+                        const response = await fetch(url);
+
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+
+                        products = await response.json();
+                        this.showSuccess(`Loaded ${products.length} products`);
+                    }
+
+                    this.currentProducts = products;
+                    this.displayProducts(products);
+
+                    // If clothing type is selected and location is selected, fetch stock for all products
+                    if (clothingType && this.selectedLocation) {
+                        await this.fetchBulkStockAsync(products);
+                    }
+
+                } catch (error) {
+                    console.error('Error fetching products:', error);
+                    this.showError(`Failed to fetch products: ${error.message}`);
+                } finally {
+                    this.hideLoader();
+                    this.fetchProductsBtn.disabled = false;
+                }
+            }
+
+            async fetchBulkStockAsync(products) {
+                if (!this.selectedLocation) {
+                    this.showError('Please select a store location for bulk stock checking');
+                    return;
+                }
+
+                this.showLoader(`Fetching stock for ${products.length} products...`);
+
+                try {
+                    // Use the new bulk endpoint for faster async processing
+                    const l1_ids = products.map(p => p.l1Id);
+
+                    const response = await fetch('/stock/bulk', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            l1_ids: l1_ids,
+                            location: this.selectedLocation
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const bulkStockResults = await response.json();
+
+                    // Transform the results to match the expected format
+                    const allStockData = [];
+                    for (const product of products) {
+                        const stockData = bulkStockResults[product.l1Id];
+                        if (stockData && stockData.length > 0) {
+                            allStockData.push({
+                                product: product,
+                                stockData: stockData
+                            });
+                        }
+                    }
+
+                    this.hideLoader();
+                    this.displayBulkStockResults(allStockData);
+
+                } catch (error) {
+                    console.error('Error fetching bulk stock:', error);
+                    this.showError(`Failed to fetch stock information: ${error.message}`);
+                    this.hideLoader();
+                }
+            }
+
+            // Keep the old method for backward compatibility
+            async fetchBulkStock(products) {
+                if (!this.selectedLocation) {
+                    this.showError('Please select a store location for bulk stock checking');
+                    return;
+                }
+
+                this.showLoader(`Fetching stock for ${products.length} products...`);
+
+                const allStockData = [];
+                let processedCount = 0;
+
+                for (let i = 0; i < products.length; i++) {
+                    const product = products[i];
+
+                    try {
+                        this.showLoader(`Fetching stock... (${processedCount + 1}/${products.length})`);
+
+                        const response = await fetch(`/stock/${product.l1Id}?location=${encodeURIComponent(this.selectedLocation)}`);
+
+                        if (response.ok) {
+                            const stockData = await response.json();
+                            if (stockData && stockData.length > 0) {
+                                allStockData.push({
+                                    product: product,
+                                    stockData: stockData
+                                });
+                            }
+                        }
+
+                        processedCount++;
+
+                        // Add 1 second delay after every 4th product to avoid IP ban
+                        if ((i + 1) % 4 === 0 && i < products.length - 1) {
+                            this.showLoader(`Fetching stock... (${processedCount}/${products.length}) - Pausing to avoid rate limit...`);
+                            await new Promise(resolve => setTimeout(resolve, 1000));
+                        }
+
+                    } catch (error) {
+                        console.error(`Error fetching stock for product ${product.l1Id}:`, error);
+                        // Continue with next product even if one fails
+                    }
+                }
+
+                this.hideLoader();
+                this.displayBulkStockResults(allStockData);
+            }
+
+            displayBulkStockResults(allStockData) {
+                // Store bulk stock data for view switching
+                this.currentBulkStockData = allStockData;
+
+                if (allStockData.length === 0) {
+                    this.showError('No stock information available for any products.');
+                    return;
+                }
+
+                // Create fullscreen bulk stock display
+                const bulkStockDiv = document.createElement('div');
+                bulkStockDiv.className = 'stock-results fullscreen';
+                bulkStockDiv.id = 'bulk-stock-fullscreen';
+                bulkStockDiv.innerHTML = this.generateBulkStockHTML(allStockData);
+
+                // Add to body for fullscreen effect
+                document.body.appendChild(bulkStockDiv);
+
+                // Prevent body scroll
+                document.body.style.overflow = 'hidden';
+
+                this.showSuccess(`Stock information loaded for ${allStockData.length} products`);
+            }
+
+            closeFullscreen() {
+                const fullscreenDiv = document.getElementById('bulk-stock-fullscreen');
+                if (fullscreenDiv) {
+                    fullscreenDiv.remove();
+                }
+
+                // Restore body scroll
+                document.body.style.overflow = '';
+
+                // Clear the current bulk stock data
+                this.currentBulkStockData = [];
+            }
+
+            getColorSpecificImageUrl(product, colorName) {
+                if (!product || !product.mainImageUrl) {
+                    return '/static/placeholder.jpg';
+                }
+
+                // Find the color object that matches the colorName
+                const colorObj = product.colors?.find(c => c.name === colorName);
+                if (!colorObj || !colorObj.displayCode) {
+                    return product.mainImageUrl;
+                }
+
+                // Replace the color code in the main image URL
+                // Pattern: ingoods_XX_479755_3x4.jpg where XX is the color code
+                const colorCode = colorObj.displayCode.padStart(2, '0');
+                const colorSpecificUrl = product.mainImageUrl.replace(
+                    /ingoods_\d{2}_(\d+)_3x4\.jpg/,
+                    `ingoods_${colorCode}_$1_3x4.jpg`
+                );
+
+                // Try to use cached version first
+                return this.getCachedImageUrl(colorSpecificUrl);
+            }
+
+            getCachedImageUrl(originalUrl) {
+                // For now, just return the original URL since caching is handled by backend
+                // The backend will serve cached images when available
+                return originalUrl;
+            }
+
+            hashCode(str) {
+                let hash = 0;
+                for (let i = 0; i < str.length; i++) {
+                    const char = str.charCodeAt(i);
+                    hash = ((hash << 5) - hash) + char;
+                    hash = hash & hash; // Convert to 32bit integer
+                }
+                return Math.abs(hash).toString(16);
+            }
+
+            handleImageError(imgElement, originalUrl) {
+                // If already tried original URL, use placeholder
+                if (imgElement.dataset.retried) {
+                    imgElement.src = '/static/placeholder.jpg';
+                    imgElement.onerror = null; // Prevent infinite loop
+                    return;
+                }
+
+                // Mark as retried and wait a bit before trying original URL
+                imgElement.dataset.retried = 'true';
+
+                setTimeout(() => {
+                    // Try the original UNIQLO URL
+                    const fallbackUrl = originalUrl.replace('/static/cached_images/', 'https://image.uniqlo.com/UQ/ST3/in/imagesgoods/');
+                    const urlParts = fallbackUrl.split('/');
+                    const filename = urlParts[urlParts.length - 1];
+                    const hashMatch = filename.match(/^([a-f0-9]+)\.(.+)$/);
+
+                    if (hashMatch) {
+                        // This is a cached URL, try to reconstruct original
+                        imgElement.src = originalUrl.includes('cached_images') ?
+                            originalUrl.replace('/static/cached_images/', 'https://image.uniqlo.com/UQ/ST3/in/imagesgoods/') :
+                            originalUrl;
+                    } else {
+                        imgElement.src = originalUrl;
+                    }
+                }, 1000);
+            }
+
+            getColorHex(colorName) {
+                const colorMap = {
+                    'BLACK': '#000000',
+                    'WHITE': '#FFFFFF',
+                    'RED': '#DC143C',
+                    'BLUE': '#4169E1',
+                    'NAVY': '#000080',
+                    'GREEN': '#228B22',
+                    'BROWN': '#8B4513',
+                    'GRAY': '#808080',
+                    'GREY': '#808080',
+                    'BEIGE': '#F5F5DC',
+                    'PINK': '#FFC0CB',
+                    'YELLOW': '#FFD700',
+                    'ORANGE': '#FF8C00',
+                    'PURPLE': '#800080',
+                    'OLIVE': '#808000',
+                    'KHAKI': '#F0E68C',
+                    'CREAM': '#FFFDD0'
+                };
+
+                return colorMap[colorName.toUpperCase()] || '#CCCCCC';
+            }
+
+            generateBulkStockHTML(allStockData) {
+                return `
+                    <div class="fullscreen-header">
+                        <div>
+                            <h2>Stock Results for ${this.selectedLocation}</h2>
+                            <p>${allStockData.length} products found</p>
+                        </div>
+                        <button class="close-fullscreen" onclick="window.stockChecker.closeFullscreen()">
+                            ✕ Close
+                        </button>
+                    </div>
+                    <div class="view-toggle">
+                        <button class="toggle-btn ${this.currentViewMode === 'available' ? 'active' : ''}" onclick="window.stockChecker.switchBulkView('available', this)">
+                            Available Items
+                        </button>
+                        <button class="toggle-btn ${this.currentViewMode === 'all' ? 'active' : ''}" onclick="window.stockChecker.switchBulkView('all', this)">
+                            All Items
+                        </button>
+                    </div>
+                    <div class="bulk-stock-content">
+                        ${this.currentViewMode === 'available' ? this.generateAvailableView(allStockData) : this.generateAllItemsView(allStockData)}
+                    </div>
+                `;
+            }
+
+            displayProducts(products) {
+                this.productList.innerHTML = '';
+
+                if (products.length === 0) {
+                    this.productCount.style.display = 'none';
+                    this.productList.innerHTML = '<p>No products found for this category.</p>';
+                    return;
+                }
+
+                // Show product count
+                this.productCount.textContent = `${products.length} products found`;
+                this.productCount.style.display = 'block';
+
+                products.forEach(product => {
+                    const productDiv = document.createElement('div');
+                    productDiv.className = 'product-item';
+                    productDiv.setAttribute('data-l1id', product.l1Id);
+
+                    const colorCount = product.colors ? product.colors.length : 0;
+                    const sizeCount = product.sizes ? product.sizes.length : 0;
+
+                    productDiv.innerHTML = `
+                        <img src="${product.mainImageUrl || '/static/placeholder.jpg'}" 
+                             alt="${product.name}" 
+                             onerror="this.src='/static/placeholder.jpg'">
+                        <h3>${product.name}</h3>
+                        <div class="colors">${colorCount} colors, ${sizeCount} sizes</div>
+                    `;
+
+                    this.productList.appendChild(productDiv);
+                });
+            }
+
+            async handleProductClick(event) {
+                const productItem = event.target.closest('.product-item');
+                if (!productItem) return;
+
+                const l1Id = productItem.getAttribute('data-l1id');
+                const location = this.selectedLocation;
+
+                if (!location) {
+                    this.showError('Please select a store location');
+                    return;
+                }
+
+                // Check if this product already has stock displayed
+                const existingStock = productItem.nextElementSibling;
+                if (existingStock && existingStock.classList.contains('stock-inline')) {
+                    // Remove existing stock display
+                    existingStock.remove();
+                    productItem.classList.remove('active');
+                    return;
+                }
+
+                // Remove any other open stock displays
+                this.closeAllStockDisplays();
+
+                // Mark this product as active
+                productItem.classList.add('active');
+
+                await this.fetchStock(l1Id, location, productItem);
+            }
+
+            closeAllStockDisplays() {
+                const allStockDisplays = document.querySelectorAll('.stock-inline');
+                allStockDisplays.forEach(display => display.remove());
+
+                const allActiveProducts = document.querySelectorAll('.product-item.active');
+                allActiveProducts.forEach(product => product.classList.remove('active'));
+            }
+
+            async fetchStock(l1Id, location, productElement) {
+                const cacheKey = `${l1Id}-${location}`;
+
+                // Check cache first
+                if (this.stockCache.has(cacheKey)) {
+                    this.displayStock(this.stockCache.get(cacheKey), l1Id, productElement);
+                    return;
+                }
+
+                this.showLoader('Fetching stock information...');
+
+                try {
+                    // Use bulk endpoint even for single product for consistency and better performance
+                    const response = await fetch('/stock/bulk', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            l1_ids: [l1Id],
+                            location: location
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const bulkResults = await response.json();
+                    const stockData = bulkResults[l1Id] || [];
+
+                    // Cache the result
+                    this.stockCache.set(cacheKey, stockData);
+
+                    this.displayStock(stockData, l1Id, productElement);
+
+                } catch (error) {
+                    console.error('Error fetching stock:', error);
+                    this.showError(`Failed to fetch stock information: ${error.message}`);
+                    productElement.classList.remove('active');
+                } finally {
+                    this.hideLoader();
+                }
+            }
+
+            displayStock(stockData, l1Id, productElement) {
+                if (!stockData || stockData.length === 0) {
+                    this.showInlineStock(productElement, '<p>No stock information available for this product.</p>', l1Id);
+                    return;
+                }
+
+                // Find product name
+                const product = this.currentProducts.find(p => p.l1Id === l1Id);
+                const productName = product ? product.name : `Product ${l1Id}`;
+
+                const stockHTML = this.generateStockHTML(stockData, productName);
+                this.showInlineStock(productElement, stockHTML, l1Id);
+            }
+
+            showInlineStock(productElement, content, l1Id) {
+                const stockDiv = document.createElement('div');
+                stockDiv.className = 'stock-inline';
+                stockDiv.innerHTML = content;
+
+                // Insert after the product element
+                productElement.parentNode.insertBefore(stockDiv, productElement.nextSibling);
+            }
+
+            generateStockHTML(stockData, productName) {
+                return `
+                    <h3>
+                        ${productName}
+                        <button class="close-stock" onclick="this.closest('.stock-inline').previousElementSibling.classList.remove('active'); this.closest('.stock-inline').remove();">×</button>
+                    </h3>
+                    <div class="view-toggle">
+                        <button class="toggle-btn ${this.currentViewMode === 'available' ? 'active' : ''}" onclick="window.stockChecker.switchView('available', this)">
+                            Available Items
+                        </button>
+                        <button class="toggle-btn ${this.currentViewMode === 'all' ? 'active' : ''}" onclick="window.stockChecker.switchView('all', this)">
+                            All Items
+                        </button>
+                    </div>
+                    <div class="stock-content">
+                        ${this.currentViewMode === 'available' ? this.generateAvailableView([{ stockData: stockData }]) : this.generateAllItemsView([{ stockData: stockData }])}
+                    </div>
+                `;
+            }
+
+            generateAvailableView(allStockData) {
+                let tableHTML = `
+                    <table class="stock-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 300px;">Product</th>
+                                <th style="width: 150px;">Color</th>
+                                <th style="width: 80px;">Size</th>
+                                <th style="width: 120px;">Status</th>
+                                <th style="width: 200px;">Store</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                allStockData.forEach(item => {
+                    const product = item.product;
+                    const productName = product ? product.name : 'Current Product';
+                    const stockData = item.stockData || item; // Handle both bulk and single product data
+
+                    if (Array.isArray(stockData)) {
+                        stockData.forEach(variant => {
+                            if (variant.stockInfo) {
+                                variant.stockInfo.forEach(store => {
+                                    // Only show available or low stock items - exact match with API values
+                                    if (store.status === 'Available' || store.status === 'Low stock') {
+                                        const statusClass = this.getStatusClass(store.status);
+                                        const imageUrl = this.getColorSpecificImageUrl(product, variant.color);
+                                        const colorHex = this.getColorHex(variant.color);
+
+                                        tableHTML += `
+                                            <tr>
+                                                <td>
+                                                    <div class="product-cell">
+                                                        <img src="${imageUrl}" alt="${productName}" class="product-thumbnail" 
+                                                             onerror="window.stockChecker.handleImageError(this, '${imageUrl}')">
+                                                        <div class="product-info">
+                                                            <div class="product-name">${productName}</div>
+                                                            <div class="product-id">ID: ${product ? product.l1Id : 'N/A'}</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <div class="color-cell">
+                                                        <div class="color-chip" style="background-color: ${colorHex};"></div>
+                                                        <span class="color-name">${variant.color}</span>
+                                                    </div>
+                                                </td>
+                                                <td class="size-cell">${variant.size}</td>
+                                                <td class="${statusClass}">${store.status}</td>
+                                                <td>${store.storeName}</td>
+                                            </tr>
+                                        `;
+                                    }
+                                });
+                            }
+                        });
+                    }
+                });
+
+                tableHTML += '</tbody></table>';
+                return tableHTML;
+            }
+
+            generateAllItemsView(allStockData) {
+                let tableHTML = `
+                    <table class="stock-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 300px;">Product</th>
+                                <th style="width: 150px;">Color</th>
+                                <th style="width: 80px;">Size</th>
+                                <th style="width: 120px;">Status</th>
+                                <th style="width: 200px;">Store</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                allStockData.forEach(item => {
+                    const product = item.product;
+                    const productName = product ? product.name : 'Current Product';
+                    const stockData = item.stockData || item; // Handle both bulk and single product data
+
+                    if (Array.isArray(stockData)) {
+                        stockData.forEach(variant => {
+                            if (variant.stockInfo) {
+                                variant.stockInfo.forEach(store => {
+                                    const statusClass = this.getStatusClass(store.status);
+                                    const imageUrl = this.getColorSpecificImageUrl(product, variant.color);
+                                    const colorHex = this.getColorHex(variant.color);
+
+                                    tableHTML += `
+                                        <tr>
+                                            <td>
+                                                <div class="product-cell">
+                                                    <img src="${imageUrl}" alt="${productName}" class="product-thumbnail" 
+                                                         onerror="window.stockChecker.handleImageError(this, '${imageUrl}')">
+                                                    <div class="product-info">
+                                                        <div class="product-name">${productName}</div>
+                                                        <div class="product-id">ID: ${product ? product.l1Id : 'N/A'}</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="color-cell">
+                                                    <div class="color-chip" style="background-color: ${colorHex};"></div>
+                                                    <span class="color-name">${variant.color}</span>
+                                                </div>
+                                            </td>
+                                            <td class="size-cell">${variant.size}</td>
+                                            <td class="${statusClass}">${store.status}</td>
+                                            <td>${store.storeName}</td>
+                                        </tr>
+                                    `;
+                                });
+                            }
+                        });
+                    }
+                });
+
+                tableHTML += '</tbody></table>';
+                return tableHTML;
+            }
+
+            switchView(viewMode, buttonElement) {
+                this.currentViewMode = viewMode;
+
+                // Update toggle buttons
+                const toggleButtons = buttonElement.parentElement.querySelectorAll('.toggle-btn');
+                toggleButtons.forEach(btn => btn.classList.remove('active'));
+                buttonElement.classList.add('active');
+
+                // Get current stock data from cache or regenerate
+                const stockContent = buttonElement.closest('.stock-inline').querySelector('.stock-content');
+
+                // Find the stock data (we need to get it from the active product)
+                const activeProduct = buttonElement.closest('.stock-inline').previousElementSibling;
+                const l1Id = activeProduct.getAttribute('data-l1id');
+                const location = this.selectedLocation;
+                const cacheKey = `${l1Id}-${location}`;
+
+                if (this.stockCache.has(cacheKey)) {
+                    const stockData = this.stockCache.get(cacheKey);
+                    stockContent.innerHTML = viewMode === 'available' ?
+                        this.generateAvailableView([{ stockData: stockData }]) :
+                        this.generateAllItemsView([{ stockData: stockData }]);
+                }
+            }
+
+            switchBulkView(viewMode, buttonElement) {
+                this.currentViewMode = viewMode;
+
+                // Update toggle buttons
+                const toggleButtons = buttonElement.parentElement.querySelectorAll('.toggle-btn');
+                toggleButtons.forEach(btn => btn.classList.remove('active'));
+                buttonElement.classList.add('active');
+
+                // Get current bulk stock data and regenerate view
+                const stockContent = buttonElement.closest('.stock-results').querySelector('.bulk-stock-content');
+                const allStockData = this.currentBulkStockData || [];
+
+                stockContent.innerHTML = viewMode === 'available' ?
+                    this.generateAvailableView(allStockData) :
+                    this.generateAllItemsView(allStockData);
+            }
+
+            getStatusClass(status) {
+                // Handle exact API status values
+                if (status === 'Available') {
+                    return 'status-available';
+                } else if (status === 'Low stock') {
+                    return 'status-low';
+                } else if (status === 'Not available') {
+                    return 'status-not-available';
+                } else {
+                    // Fallback for any unexpected status values
+                    const statusLower = status.toLowerCase();
+                    if (statusLower.includes('available') && !statusLower.includes('not')) {
+                        return 'status-available';
+                    } else if (statusLower.includes('low')) {
+                        return 'status-low';
+                    } else {
+                        return 'status-not-available';
+                    }
+                }
+            }
+        }
+
+        // Initialize the application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            window.stockChecker = new UniqloStockChecker();
+        });
+    </script>
+</body>
+
+</html>

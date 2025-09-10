@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>H&M Stock Checker - Work in Progress</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+        }
+
+        .container {
+            text-align: center;
+            background: white;
+            padding: 60px 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .header {
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            margin: 20px 0;
+        }
+
+        .progress-info {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .progress-info h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .progress-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .progress-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        .completed {
+            background: #27ae60;
+        }
+
+        .in-progress {
+            background: #f39c12;
+        }
+
+        .pending {
+            background: #95a5a6;
+        }
+
+        .progress-text {
+            flex: 1;
+        }
+
+        .progress-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .progress-desc {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .eta {
+            background: #e8f4fd;
+            border: 1px solid #3498db;
+            color: #2980b9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 40px 20px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .logo {
+                font-size: 3em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🚧</div>
+            <h1>H&M Stock Checker</h1>
+            <p>Currently under development</p>
+            <div class="status-badge">Work in Progress</div>
+        </div>
+
+        <div class="progress-info">
+            <h3>Development Progress</h3>
+            
+            <div class="progress-item">
+                <div class="progress-icon completed">✓</div>
+                <div class="progress-text">
+                    <div class="progress-title">API Research</div>
+                    <div class="progress-desc">Analyzing H&M's inventory system and endpoints</div>
+                </div>
+            </div>
+
+            <div class="progress-item">
+                <div class="progress-icon in-progress">⚡</div>
+                <div class="progress-text">
+                    <div class="progress-title">Backend Integration</div>
+                    <div class="progress-desc">Building scrapers and data processing pipeline</div>
+                </div>
+            </div>
+
+            <div class="progress-item">
+                <div class="progress-icon pending">⏳</div>
+                <div class="progress-text">
+                    <div class="progress-title">Frontend Development</div>
+                    <div class="progress-desc">Creating user interface and stock display</div>
+                </div>
+            </div>
+
+            <div class="progress-item">
+                <div class="progress-icon pending">⏳</div>
+                <div class="progress-text">
+                    <div class="progress-title">Testing & Optimization</div>
+                    <div class="progress-desc">Performance testing and bug fixes</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="eta">
+            <strong>Estimated Launch:</strong> Coming Soon - Stay tuned for updates!
+        </div>
+
+        <a href="/" class="back-btn">← Back to Store Selection</a>
+    </div>
+</body>
+</html>
